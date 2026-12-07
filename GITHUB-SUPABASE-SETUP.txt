@@ -1,0 +1,33 @@
+CUSTOM SPEC COATINGS — GITHUB + SUPABASE PHOTO ADMIN
+
+WHAT THIS DOES
+- The public website stays on GitHub Pages.
+- The tiny “admin login” link is at the very bottom of the footer.
+- The private admin page lets you replace hero, service and before/after images, and add/remove gallery photos.
+- Updates are stored in Supabase Storage + the site_images table, so you do not need to edit HTML or redeploy for photo changes.
+- Quote requests remain mailto: customspeccoatings@gmail.com (customer's email app opens; they attach photos themselves).
+
+SETUP
+1. Create a free Supabase project at https://supabase.com/dashboard
+2. In Supabase, open SQL Editor, paste all of supabase-setup.sql and run it.
+3. Open Project Settings -> API. Copy the Project URL and the anon/public key (NOT the service_role key).
+4. Edit supabase-config.js and replace YOUR_SUPABASE_PROJECT_URL and YOUR_SUPABASE_ANON_PUBLIC_KEY.
+5. In Supabase Authentication -> Providers / Sign In, keep Email enabled. In Authentication -> URL Configuration, add your GitHub Pages site URL to Site URL and Redirect URLs (e.g. https://YOUR-USERNAME.github.io/YOUR-REPO/ and https://YOUR-USERNAME.github.io).
+6. Create your admin login: Authentication -> Users -> Add user / Invite user. Use your own email and a strong password. Disable public signups in Authentication settings so visitors cannot create accounts. Do not add any other users unless they should administer the site.
+7. Upload the entire folder contents to your GitHub repository (index.html, admin.html, supabase-config.js, supabase-setup.sql, assets/). Enable GitHub Pages in repository Settings -> Pages, deploy from your chosen branch/root.
+8. Open your live website and click the tiny “admin login” at the bottom. Sign in with the user you created.
+
+IMPORTANT SECURITY
+- The anon/public key is designed to be used in browser code; it is not a secret. The service_role key is highly privileged and must NEVER be put in this website.
+- Access to photo changes is protected by Supabase Auth + Row Level Security. Disable public signups and only create your own admin user.
+- If you use a custom domain, add that exact domain to Supabase Auth URL Configuration too.
+
+PHOTO MANAGEMENT
+Choose a destination from the dropdown and upload a JPG, PNG or WebP up to 10 MB. Selecting a single-photo location replaces that image. Selecting Gallery adds another gallery tile. Remove deletes a photo from that location. Deleting a single-photo slot leaves that spot empty until you upload a replacement.
+
+FILES
+- index.html: public website
+- admin.html: private photo manager page
+- supabase-config.js: your project URL and public anon key
+- supabase-setup.sql: database, storage bucket, access policies and starter photo records
+- assets/: original supplied workshop images

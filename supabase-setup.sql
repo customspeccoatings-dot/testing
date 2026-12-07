@@ -1,0 +1,48 @@
+-- Custom Spec Coatings photo manager: run this in Supabase SQL Editor.
+create table if not exists public.site_images (id uuid primary key default gen_random_uuid(), slot text not null, image_url text not null, storage_path text, alt_text text default '', sort_order integer not null default 0, created_at timestamptz not null default now());
+create index if not exists site_images_slot_sort_idx on public.site_images(slot, sort_order);
+alter table public.site_images enable row level security;
+drop policy if exists "Public can view site images" on public.site_images;
+create policy "Public can view site images" on public.site_images for select using (true);
+drop policy if exists "Authenticated admins can manage site images" on public.site_images;
+create policy "Authenticated admins can manage site images" on public.site_images for all to authenticated using (true) with check (true);
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types) values ('site-images','site-images',true,10485760,array['image/jpeg','image/png','image/webp']) on conflict (id) do update set public=true,file_size_limit=10485760,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+drop policy if exists "Public can view site image files" on storage.objects;
+create policy "Public can view site image files" on storage.objects for select using (bucket_id='site-images');
+drop policy if exists "Authenticated admins can upload site images" on storage.objects;
+create policy "Authenticated admins can upload site images" on storage.objects for insert to authenticated with check (bucket_id='site-images');
+drop policy if exists "Authenticated admins can update site images" on storage.objects;
+create policy "Authenticated admins can update site images" on storage.objects for update to authenticated using (bucket_id='site-images') with check (bucket_id='site-images');
+drop policy if exists "Authenticated admins can delete site images" on storage.objects;
+create policy "Authenticated admins can delete site images" on storage.objects for delete to authenticated using (bucket_id='site-images');
+-- Seed current single-photo slots.
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('58a69ae0-e451-5211-8a14-e54982f0ef57','hero','assets/FE92600D-4377-4A8A-B01A-010339DC53B5.JPG','Mitsubishi performance engine bay',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('a5ca4ad8-fced-525f-ba24-b323ff2172d8','service_powder','assets/IMG_8102.jpg','Blue and black Mitsubishi valve covers',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('e4660e70-4e9a-513e-abc6-a68319110a4c','service_sandblasting','assets/IMG_7989.jpg','Suspension parts in blasting cabinet',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('5749e990-0fd0-58ed-911c-cc397316f0ae','service_stripping','assets/IMG_6526(2).jpg','Automotive intercooler piping',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('563b494b-a15a-54ba-b058-b06ca0115628','service_polishing','assets/IMG_7366.jpg','Alloy wheel with polished lip',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('4f4c18fb-86ce-5b18-b4b2-5a68927180ad','service_wet_painting','assets/051cc13e-1b92-4b11-ab41-490f5896da3e.JPG','Vehicle underside and suspension after refinishing',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('4720fd97-23c0-5632-aedb-db3421ce066e','before_gc8','assets/IMG_6526(2).jpg','Subaru GC8 intercooler kit before refinishing',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('6ba7126b-7f6a-5eae-a752-67411151ba06','after_gc8','assets/IMG_6743(1).jpg','Subaru GC8 intercooler kit after refinishing',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('24d97543-e16b-5bc6-b05a-d7eeef408388','before_gto','assets/a0679c2e99b825ff94ff78efe72d76b9(5).JPEG','Mitsubishi GTO suspension before refinishing',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('d8d3e46d-cafa-5279-9c64-1bbe10ca586d','after_gto','assets/IMG_8051.jpg','Mitsubishi GTO suspension after refinishing',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('23b14e10-76b0-54d4-85b7-f51214c3c03a','logo','assets/cs-coatings-logo.png','Custom Spec Coatings logo',0) on conflict (id) do nothing;
+-- Seed original gallery images.
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('84837c04-ebf8-579e-bb31-bcd19152101a','gallery','assets/IMG_7071.jpg','Yellow valve cover',0) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('43c432d6-e4c5-5f6c-8b07-98fc8ce5cfaa','gallery','assets/IMG_6896.jpg','Purple turbo housing',1) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('dfd67481-cba3-5ef6-aa51-91203f972007','gallery','assets/IMG_8224.jpg','Gold suspension components',2) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('25004705-dff2-54c4-95ac-07138ed4f71b','gallery','assets/IMG_8305.jpg','Red brake components',3) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('b4f163b3-97d1-58fb-a7c5-f199fba39728','gallery','assets/IMG_8102.jpg','Blue and black valve covers',4) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('ce59ee17-5dd3-510a-8ba8-d636d9e1a597','gallery','assets/IMG_8051.jpg','Powder coated suspension components',5) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('57ca703e-2cb1-5d4b-a360-d3127db495a5','gallery','assets/IMG_6526(2).jpg','Intercooler piping',6) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('e264aa91-190e-59b8-9f8d-d1fd082dd63d','gallery','assets/IMG_7432.jpg','Engine component set',7) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('fede1598-daa0-5346-b91e-5895696cfa5d','gallery','assets/051cc13e-1b92-4b11-ab41-490f5896da3e.JPG','Finished vehicle underside',8) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('bd65f1b0-bc1e-5386-b6e7-0c31fa76db26','gallery','assets/IMG_6331 (1).jpg','Red valve cover',9) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('b8fbb5ad-4e05-5854-a135-a0b5d4925d14','gallery','assets/IMG_6844.jpg','Black valve cover',10) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('402cd392-a7e9-56cb-aaa7-d484c3629b2d','gallery','assets/IMG_8272.jpg','Polished metal components',11) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('56a208cb-16be-59b0-a9ff-98a7ca73da46','gallery','assets/a0679c2e99b825ff94ff78efe72d76b9(5).JPEG','Mitsubishi GTO suspension before refinishing',12) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('4698c9eb-1002-5657-b021-60b097a63450','gallery','assets/FE92600D-4377-4A8A-B01A-010339DC53B5.JPG','Mitsubishi performance engine bay',13) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('60f2af76-a5c4-5054-aa64-c671235921f5','gallery','assets/IMG_7209.jpg','Hanging coated automotive components',14) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('d6047699-c8ad-5b40-8006-5ee4f6d766db','gallery','assets/IMG_6743(1).jpg','Finished intercooler piping',15) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('c0c0fbc6-4bee-55df-9fd3-b85e8b90267c','gallery','assets/IMG_7989.jpg','Parts in sandblasting cabinet',16) on conflict (id) do nothing;
+insert into public.site_images(id,slot,image_url,alt_text,sort_order) values ('61cc6365-cb12-55fe-8b5a-b4ca95b18fdf','gallery','assets/IMG_7366.jpg','Alloy wheel with polished lip',17) on conflict (id) do nothing;

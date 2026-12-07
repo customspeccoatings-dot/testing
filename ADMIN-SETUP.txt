@@ -1,0 +1,13 @@
+CS COATINGS PHOTO ADMIN SETUP
+
+Admin page: https://YOUR-DOMAIN/admin.html
+
+1. Deploy this entire folder/ZIP to Netlify, not just index.html.
+2. Netlify dashboard -> Site configuration -> Environment variables.
+3. Add ADMIN_PASSWORD with a strong password you choose.
+4. Trigger a fresh deploy.
+5. Visit /admin.html and sign in.
+6. Upload or delete photos. New uploads appear in the public gallery automatically.
+
+Uploads use Netlify Blobs persistent storage, so photos remain after redeployments.
+The admin password is not included in this project. Keep it private.
